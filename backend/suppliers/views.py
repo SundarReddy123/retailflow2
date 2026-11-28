@@ -1,7 +1,7 @@
 from rest_framework import viewsets, permissions
 from .models import Supplier, PurchaseOrder, PurchaseOrderItem
 from .serializers import SupplierSerializer, PurchaseOrderSerializer, PurchaseOrderItemSerializer
-
+from shops.permissions import PurchaseOrderPermission
 
 class SupplierViewSet(viewsets.ModelViewSet):
     queryset = Supplier.objects.all()
@@ -12,8 +12,7 @@ class SupplierViewSet(viewsets.ModelViewSet):
 class PurchaseOrderViewSet(viewsets.ModelViewSet):
     queryset = PurchaseOrder.objects.all()
     serializer_class = PurchaseOrderSerializer
-    permission_classes = [permissions.IsAuthenticated]
-
+    permission_classes = [PurchaseOrderPermission]
 
 class PurchaseOrderItemViewSet(viewsets.ModelViewSet):
     queryset = PurchaseOrderItem.objects.all()
