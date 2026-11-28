@@ -1,6 +1,6 @@
 from django.db import models
 from django.conf import settings
-
+from django.core.exceptions import ValidationError
 # Create your models here.
 class ShopChain(models.Model):
     name = models.CharField(max_length=200)
@@ -52,3 +52,15 @@ class UserBranchRole(models.Model):
     def __str__(self):
         scope = self.branch.name if self.branch else self.chain.name
         return f"{self.user.username} - {self.role} @ {scope}"
+
+    def clean(self):
+        if self.role == 'head_admin':
+            if not self.chain_id or self.branch_id:
+                raise ValidationError(
+                    "Head Admin must be linked to a chain only. Fill in 'chain' and leave 'branch' empty."
+                )
+        else:
+            if not self.branch_id or self.chain_id:
+                raise ValidationError(
+                    "This role must be linked to a branch only. Fill in 'branch' and leave 'chain' empty."
+                )

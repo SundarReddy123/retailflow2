@@ -20,3 +20,4 @@ class PurchaseOrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = PurchaseOrder
         fields = ['id', 'branch', 'supplier', 'status', 'created_by', 'created_at', 'updated_at', 'items']
+        read_only_fields = ['created_by']
