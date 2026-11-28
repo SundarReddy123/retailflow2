@@ -1,6 +1,6 @@
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 from .models import Branch, UserBranchRole
-
+from django.db.models import Q
 
 def get_role(user, branch):
     if branch.chain.owner_id == user.id:
@@ -17,7 +17,13 @@ def get_role(user, branch):
         .first()
     )
 
-
+def branches_for_roles(user, roles):
+    q = Q(user_roles__user=user, user_roles__role__in=roles)
+    if 'owner' in roles:
+        q |= Q(chain__owner=user)
+    if 'head_admin' in roles:
+        q |= Q(chain__user_roles__user=user, chain__user_roles__role='head_admin')
+    return Branch.objects.filter(q).distinct()
 class BranchRolePermission(BasePermission):
     read_roles = ()
     write_roles = ()
