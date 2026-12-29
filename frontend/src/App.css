@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap');
+body { margin: 0; background: #eef0f3; color: #172033; font-family: Archivo, system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 20px; background: #172033; color: #fff; }
+nav { flex: 1; display: flex; gap: 6px; }
+main, .login { max-width: 860px; margin: 0 auto; padding: 20px; }
+.login { max-width: 320px; display: grid; gap: 10px; margin-top: 10vh; }
+input, select, button { font: inherit; padding: 9px 12px; border: 1px solid #b9c0cc; border-radius: 4px; }
+button { background: #ffc629; color: #172033; border-color: #ffc629; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .5; }
+nav button:not([aria-current=true]) { background: transparent; color: #fff; }
+.till { background: #172033; color: #ffc629; padding: 16px 20px; text-align: right; margin-bottom: 12px; }
+.till span { float: left; }
+.till strong { font-size: clamp(2rem, 9vw, 4rem); font-variant-numeric: tabular-nums; }
+main form input { width: 100%; box-sizing: border-box; }
+.scroll { overflow-x: auto; margin: 12px 0; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #dde1e8; }
+td input { width: 70px; }
+.error { color: #b42318; }
