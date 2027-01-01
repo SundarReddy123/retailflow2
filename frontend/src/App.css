@@ -17,3 +17,8 @@ table { width: 100%; border-collapse: collapse; background: #fff; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #dde1e8; }
 td input { width: 70px; }
 .error { color: #b42318; }
+.bar { height: 10px; min-width: 4px; max-width: 100%; background: #ffc629; }
+nav { flex-wrap: wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+main .row input { width: auto; flex: 1; }
+section { border-top: 2px solid #172033; padding: 12px 0; }
