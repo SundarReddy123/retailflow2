@@ -1,9 +1,9 @@
-from rest_framework import viewsets, permissions
+from shops.scoping import ScopedReadOnlyViewSet
 from .models import AuditLog
 from .serializers import AuditLogSerializer
 
 
-class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
+class AuditLogViewSet(ScopedReadOnlyViewSet):
     queryset = AuditLog.objects.all()
     serializer_class = AuditLogSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    read_roles = {'owner', 'head_admin', 'branch_admin'}
