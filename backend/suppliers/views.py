@@ -1,4 +1,6 @@
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from inventory.models import Stock
 from shops.scoping import ScopedViewSet
 from .models import Supplier, PurchaseOrder, PurchaseOrderItem
 from .serializers import SupplierSerializer, PurchaseOrderSerializer, PurchaseOrderItemSerializer
@@ -39,7 +41,20 @@ class PurchaseOrderViewSet(ScopedViewSet):
                 raise ValidationError(f'An order cannot go from {order.status} to {new}.')
             if new != 'received' and order.branch_id not in self.allowed_ids({'branch_admin'}):
                 raise PermissionDenied('Only a Branch Admin can approve or cancel.')
-        self.save_checked(serializer)
+        with transaction.atomic():
+            current = PurchaseOrder.objects.select_for_update().get(pk=order.pk)
+            self.save_checked(serializer)
+            if new == 'received' and current.status != 'received':
+                self.add_to_stock(serializer.instance)
+
+    def add_to_stock(self, order):
+        for item in PurchaseOrderItem.objects.filter(purchase_order=order):
+            stock, _ = Stock.objects.select_for_update().get_or_create(
+                branch=order.branch, product=item.product, defaults={'quantity': 0})
+            stock.quantity += item.quantity_ordered
+            stock.save()
+            item.quantity_received = item.quantity_ordered
+            item.save(update_fields=['quantity_received'])
 
     def perform_destroy(self, order):
         if order.status != 'pending':
@@ -62,9 +77,8 @@ class PurchaseOrderItemViewSet(ScopedViewSet):
 
     def perform_update(self, serializer):
         item, data = serializer.instance, serializer.validated_data
-        if set(data) - {'quantity_received'}:
-            self.require_pending(item.purchase_order)
-            self.require_pending(data.get('purchase_order', item.purchase_order))
+        self.require_pending(item.purchase_order)
+        self.require_pending(data.get('purchase_order', item.purchase_order))
         self.save_checked(serializer)
 
     def perform_destroy(self, item):

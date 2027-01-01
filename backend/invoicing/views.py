@@ -1,8 +1,10 @@
-from rest_framework import viewsets, permissions
+from shops.scoping import ScopedReadOnlyViewSet, VIEWERS
 from .models import Invoice
 from .serializers import InvoiceSerializer
 
-class InvoiceViewSet(viewsets.ModelViewSet):
+
+class InvoiceViewSet(ScopedReadOnlyViewSet):
     queryset = Invoice.objects.all()
     serializer_class = InvoiceSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    read_roles = VIEWERS
+    path = 'sale__branch_id'
